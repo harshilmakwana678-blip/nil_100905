@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Forever Rose 🌹</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ===== PAGE ===== */
+body{
+  margin:0;
+  height:100vh;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#ff5c8a,#ff8fab);
+  font-family:system-ui,sans-serif;
+  color:white;
+  overflow:hidden;
+}
+
+/* ===== BACKGROUND RAIN ===== */
+.rain{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+}
+
+.drop{
+  position:absolute;
+  top:-40px;
+  font-size:24px;
+  animation:fall linear infinite;
+  opacity:0.8;
+}
+
+@keyframes fall{
+  to{
+    transform:translateY(110vh) rotate(360deg);
+  }
+}
+
+/* ===== MAIN BOX ===== */
+#box{
+  width:min(420px,90%);
+  background:rgba(255,255,255,.22);
+  padding:32px;
+  border-radius:22px;
+  text-align:center;
+  animation:fadeIn 1s ease;
+  z-index:2;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:none}
+}
+
+/* ===== ROSE ===== */
+#rose{
+  font-size:85px;
+  margin-bottom:10px;
+  transition:0.4s;
+}
+
+.bounce{animation:bounce .6s}
+@keyframes bounce{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
+
+.shake{animation:shake .4s}
+@keyframes shake{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-5px)}
+  50%{transform:translateX(5px)}
+  75%{transform:translateX(-5px)}
+  100%{transform:translateX(0)}
+}
+
+/* ===== TEXT ===== */
+#text{
+  min-height:90px;
+  margin:20px 0;
+  font-size:20px;
+  animation:textFade .4s ease;
+}
+
+@keyframes textFade{
+  from{opacity:0}
+  to{opacity:1}
+}
+
+/* ===== BUTTONS ===== */
+.buttons{
+  display:flex;
+  gap:15px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+button{
+  padding:12px 28px;
+  border:none;
+  border-radius:30px;
+  font-size:16px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+button:active{transform:scale(.95)}
+
+#yes{
+  background:#2ecc71;
+  color:white;
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+  0%{box-shadow:0 0 0 rgba(46,204,113,.7)}
+  50%{box-shadow:0 0 18px rgba(46,204,113,.9)}
+  100%{box-shadow:0 0 0 rgba(46,204,113,.7)}
+}
+
+#no{
+  background:#e74c3c;
+  color:white;
+}
+
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND RAIN -->
+<div class="rain" id="rain"></div>
+
+<!-- MAIN CONTENT -->
+<div id="box">
+  <div id="rose">🌹</div>
+  <div id="text"></div>
+
+  <div class="buttons">
+    <button id="yes">Yes</button>
+    <button id="no">No</button>
+  </div>
+</div>
+
+<script>
+/* ===== RAIN CREATOR ===== */
+const rain = document.getElementById("rain");
+const icons = ["🌹","❤️"];
+
+for(let i=0;i<25;i++){
+  const d=document.createElement("div");
+  d.className="drop";
+  d.textContent=icons[Math.floor(Math.random()*icons.length)];
+  d.style.left=Math.random()*100+"vw";
+  d.style.animationDuration=5+Math.random()*5+"s";
+  d.style.fontSize=20+Math.random()*20+"px";
+  rain.appendChild(d);
+}
+
+/* ===== GAME LOGIC ===== */
+let noCount=0;
+let stage="start";
+
+const rose=document.getElementById("rose");
+const text=document.getElementById("text");
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+
+const messages=[
+  "Will you be my forever rose? 🌹",
+  "Oh… you pressed no 😅",
+  "You said no again? Really?",
+  "Now the rose feels sad 😢",
+  "Be honest… you are smiling now 😏",
+  "This no button is lying",
+  "Okay okay… enough playing 😌"
+];
+
+function showText(msg){
+  text.style.animation="none";
+  text.offsetHeight;
+  text.style.animation="textFade .4s ease";
+  text.innerHTML=msg;
+}
+
+showText(messages[0]);
+
+no.onclick=()=>{
+  noCount++;
+  rose.className="";
+
+  if(noCount===1){
+    showText(messages[1]);
+    rose.classList.add("bounce");
+  }
+  else if(noCount===2){
+    showText(messages[2]);
+    rose.textContent="😐🌹";
+    rose.classList.add("shake");
+  }
+  else if(noCount===3){
+    showText(messages[3]);
+    rose.textContent="😢🌹";
+  }
+  else if(noCount===4){
+    showText(messages[4]);
+    no.textContent="Maybe yes?";
+  }
+  else if(noCount===5){
+    showText(messages[5]);
+    no.textContent="Yes";
+    yes.textContent="Yes for sure";
+  }
+  else{
+    showText(messages[6]);
+    no.classList.add("hidden");
+  }
+};
+
+yes.onclick=()=>{
+  rose.className="bounce";
+
+  if(noCount<3){
+    showText("Too soon 😌 Try again");
+    return;
+  }
+
+  if(stage==="start"){
+    stage="fake";
+    rose.textContent="😏🌹";
+    showText("I knew you would click yes 😏 but wait...");
+    return;
+  }
+
+  rose.textContent="😊🌹";
+  showText(`
+    I knew it ❤️<br><br>
+    You can tease me and say no,<br>
+    but your yes was always there.<br><br>
+    You are my forever rose 🌹
+  `);
+  document.querySelector(".buttons").classList.add("hidden");
+};
+
+yes.addEventListener("click",()=>{
+  if(stage==="fake"){
+    stage="end";
+    yes.onclick();
+  }
+});
+</script>
+
+</body>
+</html>
